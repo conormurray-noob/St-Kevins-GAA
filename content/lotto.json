@@ -1,9 +1,38 @@
 {
-  "currentJackpot": "€9,800",
-  "nextDraw": "December 01, 2026",
+  "currentJackpot": "€10,000",
+  "nextDraw": "December 08, 2026",
   "entriesClose": "Entries close 6pm on draw night",
   "playUrl": "https://stkevinsgfckildare.clubzap.com/categories/lotto/products",
   "draws": [
+    {
+      "date": "Tuesday 1 December 2026",
+      "numbers": [
+        1,
+        9,
+        21,
+        27
+      ],
+      "jackpot": "€9,800",
+      "jackpotWon": false,
+      "winners": [
+        {
+          "name": "David Casey c/o Alice Casey",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "Danielle Malone (Online)",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "Clive Gordon c/o Breda Gordon",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "Patrica Farrell (Online)",
+          "prize": "Lucky Dip"
+        }
+      ]
+    },
     {
       "date": "Tuesday 24 November 2026",
       "numbers": [
@@ -203,35 +232,6 @@
         },
         {
           "name": "Bridget Ryan (Online)",
-          "prize": "Lucky Dip"
-        }
-      ]
-    },
-    {
-      "date": "Tuesday 6 October 2026",
-      "numbers": [
-        4,
-        13,
-        17,
-        24
-      ],
-      "jackpot": "€8,200",
-      "jackpotWon": false,
-      "winners": [
-        {
-          "name": "Linda Delaney (Online)",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Kieran Mangan (Online)",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Daragh Doherty c/o Claire Kelly",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Joe Gaffney c/o Speedy",
           "prize": "Lucky Dip"
         }
       ]
