@@ -1,7 +1,7 @@
 name: Nightly data sync
 
-# Pulls real fixtures/results from kildaregaa.ie and lotto results from
-# stkevinsgfc.ie every night. If anything changed, the commit triggers a
+# Pulls real fixtures/results from kildaregaa.ie and lotto results from the
+# club's ClubZap page every night. If anything changed, the commit triggers a
 # Netlify rebuild, so the site keeps itself up to date with zero clicks.
 on:
   schedule:
@@ -21,11 +21,16 @@ jobs:
         with:
           node-version: 22
 
-      # The sync scripts use only the Node standard library — no install needed
+      # The sync scripts use only the Node standard library — no install needed.
+      # Each source is independent: one site being down mustn't block the other.
       - name: Sync fixtures & results from Kildare GAA
+        id: fixtures
+        continue-on-error: true
         run: node scripts/sync-fixtures.mjs
 
-      - name: Sync lotto results from stkevinsgfc.ie
+      - name: Sync lotto results from ClubZap
+        id: lotto
+        continue-on-error: true
         run: node scripts/sync-lotto.mjs
 
       - name: Commit changes (if any)
@@ -36,3 +41,10 @@ jobs:
           git diff --cached --quiet && echo "No changes tonight" && exit 0
           git commit -m "Nightly sync: fixtures & lotto"
           git push
+
+      # Still mark the run as failed so a persistent problem shows up in GitHub
+      - name: Report any sync failure
+        if: steps.fixtures.outcome == 'failure' || steps.lotto.outcome == 'failure'
+        run: |
+          echo "fixtures: ${{ steps.fixtures.outcome }}, lotto: ${{ steps.lotto.outcome }}"
+          exit 1
