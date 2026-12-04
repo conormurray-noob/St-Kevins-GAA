@@ -35,7 +35,7 @@ export default function Lotto() {
               }}
               className="inline-block bg-coal-950 hover:bg-coal-800 font-bold uppercase tracking-wide px-8 py-4 rounded-xl transition-colors"
             >
-              Play Online — €2 a line
+              Play Online — 3 lines for €5
             </a>
             <p className="mt-3 text-sm text-club-200">
               Tickets also available in local shops and at the clubhouse.
@@ -131,9 +131,9 @@ export default function Lotto() {
 
         <div className="mt-12 grid gap-6 md:grid-cols-3 text-sm">
           {[
-            ['How to Play', 'Pick 4 numbers from 1–30. Match all 4 to win the jackpot. €2 a line, 3 lines for €5.'],
+            ['How to Play', 'Pick 4 numbers and match all 4 to win the jackpot. 3 lines for €5, or set up a weekly recurring entry online. Four lucky dips every week.'],
             ['Where It Goes', 'Every euro raised goes directly to pitch maintenance, equipment and juvenile development.'],
-            ['Annual Tickets', 'Never miss a draw — annual tickets (€90) available from any committee member.'],
+            ['Annual Tickets', 'Never miss a draw — a yearly subscription (1 line in all 52 draws) is €100 online, or ask any committee member.'],
           ].map(([title, body]) => (
             <div key={title} className="bg-coal-50 rounded-xl p-6">
               <h3 className="font-display uppercase mb-2">{title}</h3>
