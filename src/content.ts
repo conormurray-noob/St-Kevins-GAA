@@ -78,16 +78,20 @@ export const club: ClubDetails = clubJson
 
 export const lotto: LottoInfo = lottoJson
 
+type RawFixture = Omit<Fixture, 'id' | 'code'> & { code?: string }
+
 // `code` arrives as a plain string from JSON; anything but 'Ladies' is men's
-const withCode = <T extends { code?: string }>(f: T, i: number) => ({
+const withCode = (f: RawFixture, i: number): Fixture => ({
   ...f,
   id: i,
-  code: (f.code === 'Ladies' ? 'Ladies' : 'Men') as Fixture['code'],
+  code: f.code === 'Ladies' ? 'Ladies' : 'Men',
 })
 
-export const fixtures: Fixture[] = fixturesJson.fixtures.map(withCode)
+export function normaliseFixtures(json: { fixtures: RawFixture[]; results: RawFixture[] }) {
+  return { fixtures: json.fixtures.map(withCode), results: json.results.map(withCode) }
+}
 
-export const results: Fixture[] = fixturesJson.results.map(withCode)
+export const { fixtures, results } = normaliseFixtures(fixturesJson as { fixtures: RawFixture[]; results: RawFixture[] })
 
 export const schedule: TrainingSession[] = scheduleJson.sessions
 

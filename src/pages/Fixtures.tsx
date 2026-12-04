@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { fixtures, results } from '../content'
+import { useFixtures } from '../live'
 import { FixtureCard, PageHeader } from '../components/ui'
 
 export default function Fixtures() {
+  const { fixtures, results } = useFixtures()
   const [tab, setTab] = useState<'fixtures' | 'results'>('fixtures')
   const [code, setCode] = useState<'All' | 'Men' | 'Ladies'>('All')
   const list = (tab === 'fixtures' ? fixtures : results).filter(

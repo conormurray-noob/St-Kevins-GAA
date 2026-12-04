@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { events, fixtures, schedule } from '../content'
+import { events, schedule } from '../content'
+import { useFixtures } from '../live'
 import { PageHeader } from '../components/ui'
 import BookingRequest from '../components/BookingRequest'
 
@@ -50,6 +51,7 @@ function iso(d: Date): string {
 }
 
 export default function Calendar() {
+  const { fixtures } = useFixtures()
   const [month, setMonth] = useState(() => {
     const now = new Date()
     return new Date(now.getFullYear(), now.getMonth(), 1)
@@ -105,7 +107,7 @@ export default function Calendar() {
       list.sort((a, b) => timeSort(a.time) - timeSort(b.time))
     }
     return map
-  }, [month, showTraining])
+  }, [month, showTraining, fixtures])
 
   // calendar grid: leading blanks (Monday-first) + days
   const firstWeekday = (month.getDay() + 6) % 7

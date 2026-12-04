@@ -457,4 +457,5 @@ collections:
           - { name: facebook, label: 'Facebook URL', widget: string }
           - { name: instagram, label: 'Instagram URL', widget: string }
           - { name: membershipUrl, label: 'Membership link (Foireann)', widget: string, required: false, hint: 'All Join / Become a Member buttons go here' }
+          - { name: lottoEmbedUrl, label: 'Lotto shop to embed', widget: string, required: false, hint: 'ClubZap lotto page with ?iframe=1 on the end. Leave blank to link out instead.' }
           - { name: whatsappUrl, label: 'WhatsApp Club Notes invite link', widget: string, required: false, hint: 'e.g. https://chat.whatsapp.com/... — a Join button appears on the site once added' }

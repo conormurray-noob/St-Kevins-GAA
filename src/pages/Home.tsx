@@ -1,9 +1,12 @@
 import { type Page } from '../data'
-import { news, fixtures, results, lotto, sponsors } from '../content'
+import { news, sponsors } from '../content'
+import { useFixtures, useLotto } from '../live'
 import { Badge, FixtureCard, LottoBall, SectionHeading } from '../components/ui'
 import InstagramFeed from '../components/InstagramFeed'
 
 export default function Home({ navigate }: { navigate: (p: Page) => void }) {
+  const { fixtures, results } = useFixtures()
+  const lotto = useLotto()
   const featured = news.find((n) => n.featured) ?? news[0]
   const nextFixture = fixtures[0]
   const latestDraw = lotto.draws[0]

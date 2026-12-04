@@ -7,7 +7,7 @@ Logged 11 November 2026 after the committee presentation.
 | Item | Who | Notes |
 | --- | --- | --- |
 | Club history for the website | James O'Donnell | Goes in "Who We Are" on Our Club (admin → ⚙️ Club Details / page text) |
-| Foireann membership booking link | Sinéad | Paste into admin → ⚙️ Club Details → "Membership link"; all Join buttons use it |
+| Foireann membership link | Sinéad (confirm) | Set to foireann.ie/user-home — the link the club's own notices use. If Sinéad has a club-specific link, swap it in admin → ⚙️ Club Details |
 | Mentor contacts for each team | Team mentors / secretary | Admin → 👥 Teams & Mentors. Get each mentor's consent before publishing a phone number |
 | ~~Club Notes WhatsApp invite link~~ | Done | Live on site + QR; print QR at public/whatsapp-club-notes-qr.png |
 | Regenerate the DecapBridge GitHub token | Conor | Token expired 22 Oct 2026; permissions fixed 11 Nov. Regenerate, paste into DecapBridge → site settings |
@@ -25,6 +25,35 @@ Logged 11 November 2026 after the committee presentation.
 - [ ] Pitch-booking platforms that can hook into the site (TimeTree has no API) — research in progress
 - [ ] Optional: email-to-website news posting
 - [ ] Optional: Stripe payments for astro hire
+
+## Netlify credits (checked 4 Dec 2026)
+
+Free plan = 300 credits/month, 15 per production deploy (~20 deploys), plus
+traffic. If credits run out, Netlify **takes every site on the account offline
+until the month resets**. We were using ~195–225/month on rebuilds alone.
+
+- ✅ Fixtures + lotto now load live from GitHub; netlify.toml skips rebuilds
+  when only those files change → the nightly sync no longer costs credits.
+- Remaining cost: one rebuild per admin Publish (news etc.). ~10–15 posts a
+  month is fine; busier than that → batch edits, or Netlify Personal
+  ($9/mo, 1,000 credits, auto-recharge instead of pausing), or move to
+  Cloudflare Pages (free, 500 builds/mo, no bandwidth cap — but the two
+  forms would need a new home).
+- Check usage: Netlify → team → Usage & billing.
+
+## Research (4 Dec 2026) — running the lotto through our website
+
+- Club needs a **District Court lottery licence** (jackpot > €5,000 Garda
+  permit limit): ≥25% to the club, ≤25% expenses incl. provider fees, 18+ only.
+- **Don't build our own:** Stripe lists lotteries as prohibited (charity
+  raffles need approval), plus fair-draw, payout, licence-record and GDPR
+  burden. High risk, small saving.
+- ✅ **Done:** ClubZap's ticket shop is embedded on our Lotto page
+  (`?iframe=1`) so players stay on our site. **Needs a real purchase test on
+  iPhone + Android** (checkout/3-D Secure inside an embed can fail on Safari).
+- Before the next licence/contract renewal: written quotes from ClubZap,
+  Clubforce (€25/mo), TidyHQ (€49/mo + 1% + 20c). Ask: who holds our licence
+  and when it expires; ClubZap's actual annual fee; data/subscription export.
 
 ## Research (11 Nov 2026) — ClubZap alternatives
 
@@ -79,3 +108,7 @@ Steps:
 5. Update `site_url` in `public/admin/config.yml` and the DecapBridge
    "Decap CMS login URL" to the new domain.
 6. Tell ClubZap the lotto/app should carry on at stkevinsgfckildare.clubzap.com.
+   **Today that address redirects to stkevinsgfc.ie** — ClubZap must stop the
+   redirect BEFORE the switch, or the embedded lotto shop and the nightly
+   lotto sync will both land on our own site and break. Then update
+   admin → ⚙️ Club Details → "Lotto shop to embed".
