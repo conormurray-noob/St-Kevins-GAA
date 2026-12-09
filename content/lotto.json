@@ -1,9 +1,38 @@
 {
-  "currentJackpot": "€10,000",
-  "nextDraw": "December 08, 2026",
+  "currentJackpot": "€10,200",
+  "nextDraw": "December 15, 2026",
   "entriesClose": "Entries close 6pm on draw night",
   "playUrl": "https://stkevinsgfckildare.clubzap.com/categories/lotto/products",
   "draws": [
+    {
+      "date": "Tuesday 8 December 2026",
+      "numbers": [
+        5,
+        11,
+        21,
+        28
+      ],
+      "jackpot": "€10,000",
+      "jackpotWon": false,
+      "winners": [
+        {
+          "name": "Mark Browne (Online)",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "Bernie Regan (Online)",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "Noel Regan c/o Speedy",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "Peg Browne c/o Paddy Browne",
+          "prize": "Lucky Dip"
+        }
+      ]
+    },
     {
       "date": "Tuesday 1 December 2026",
       "numbers": [
@@ -203,35 +232,6 @@
         },
         {
           "name": "Geraldine Kenna c/o Geraldine Kenna",
-          "prize": "Lucky Dip"
-        }
-      ]
-    },
-    {
-      "date": "Tuesday 13 October 2026",
-      "numbers": [
-        4,
-        18,
-        19,
-        22
-      ],
-      "jackpot": "€8,400",
-      "jackpotWon": false,
-      "winners": [
-        {
-          "name": "Eammon O'Connor (Online)",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Alice Casey c/o Alice Casey",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Isabella and Rhett Gannon c/o Errol Gannon",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Bridget Ryan (Online)",
           "prize": "Lucky Dip"
         }
       ]
