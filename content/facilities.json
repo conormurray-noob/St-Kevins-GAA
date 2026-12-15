@@ -1,42 +1,54 @@
 {
-  "intro": "Our facilities in Staplestown are available to club teams, community groups and external clubs. Online booking and payment are coming soon — for now, send a booking request and we'll confirm availability.",
+  "intro": "Our facilities in Staplestown are open to club teams, community groups and outside clubs.",
   "bookingEmail": "secretary.stkevins.kildare@gaa.ie",
   "facilities": [
     {
       "name": "AstroTurf Pitch",
       "description": "Floodlit all-weather pitch, ideal for training and small-sided games year round.",
       "rate": "€40 / hour (external)",
-      "note": "Club teams book through their team coach."
+      "note": "Club teams book through their team coach.",
+      "onlineBooking": true,
+      "hirePerHour": 40
     },
     {
       "name": "Main Pitch",
       "description": "Full-size grass pitch with spectator area — our championship home ground.",
       "rate": "On request",
-      "note": "Subject to fixtures and pitch condition."
+      "note": "Subject to fixtures and pitch condition.",
+      "onlineBooking": true,
+      "hirePerHour": null
     },
     {
       "name": "Back Pitch",
       "description": "Full-size grass pitch, perfect for challenge games and league fixtures.",
       "rate": "On request",
-      "note": ""
+      "note": "",
+      "onlineBooking": true,
+      "hirePerHour": null
     },
     {
       "name": "Training Pitch",
       "description": "Smaller grass pitch for drills, juvenile sessions and warm-ups.",
       "rate": "On request",
-      "note": ""
+      "note": "",
+      "onlineBooking": true,
+      "hirePerHour": null
     },
     {
       "name": "The Hall",
       "description": "Indoor hall for bowls, fitness classes, meetings, and indoor training on wet nights.",
       "rate": "On request",
-      "note": "Regular weekly slots available."
+      "note": "Regular weekly slots available.",
+      "onlineBooking": true,
+      "hirePerHour": null
     },
     {
       "name": "Events & Entertainment",
       "description": "Saints Bar and Restaurant and function spaces are available for parties, fundraisers and community events.",
       "rate": "On request",
-      "note": "Talk to us about catering and entertainment options."
+      "note": "Talk to us about catering and entertainment options.",
+      "onlineBooking": false,
+      "hirePerHour": null
     }
   ]
 }

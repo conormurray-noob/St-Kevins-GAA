@@ -295,6 +295,8 @@ collections:
               - { name: description, label: 'Description', widget: text }
               - { name: rate, label: 'Rate', widget: string, required: false, hint: 'e.g. €40 / hour (external)' }
               - { name: note, label: 'Small Print', widget: string, required: false }
+              - { name: onlineBooking, label: 'Can be booked on the website', widget: boolean, default: false, required: false }
+              - { name: hirePerHour, label: 'Online hire price per hour (€)', widget: number, value_type: float, min: 0, required: false, hint: 'Outside groups pay this by card when they book. Leave empty if hire should be a request the club prices itself.' }
 
   - name: sponsorspage
     label: '🤝 Sponsors'

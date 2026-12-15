@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { events, schedule } from '../content'
 import { useFixtures } from '../live'
+import { useAvailability } from '../bookings'
 import { PageHeader } from '../components/ui'
 import BookingRequest from '../components/BookingRequest'
 
@@ -50,6 +51,8 @@ function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+const NO_TRAINING: typeof schedule = []
+
 export default function Calendar() {
   const { fixtures } = useFixtures()
   const [month, setMonth] = useState(() => {
@@ -57,6 +60,14 @@ export default function Calendar() {
     return new Date(now.getFullYear(), now.getMonth(), 1)
   })
   const [showTraining, setShowTraining] = useState(true)
+  const { state: bookingState, data: bookings } = useAvailability(
+    iso(month),
+    iso(new Date(month.getFullYear(), month.getMonth() + 1, 0)),
+  )
+
+  // Once online booking is on, training is entered there, so this calendar and the
+  // booking calendar always agree. Until then, use the weekly schedule.
+  const training = bookingState === 'off' ? schedule : NO_TRAINING
 
   const monthLabel = month.toLocaleDateString('en-IE', { month: 'long', year: 'numeric' })
   const todayIso = iso(new Date())
@@ -88,12 +99,22 @@ export default function Calendar() {
         venue: venueKey(e.venue ?? ''),
       })
     }
+    for (const s of bookings?.slots ?? []) {
+      // Matches already come from the fixtures above, and requests aren't definite yet
+      if (s.type !== 'booked') continue
+      add(s.date, {
+        time: s.start,
+        label: s.label,
+        detail: `Booking · ${s.start}–${s.end} · ${s.facility}`,
+        venue: venueKey(s.facility),
+      })
+    }
     if (showTraining) {
       const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
       for (let d = 1; d <= daysInMonth; d++) {
         const date = new Date(month.getFullYear(), month.getMonth(), d)
         const dayName = DAY_NAMES[date.getDay()]
-        for (const s of schedule.filter((s) => s.day === dayName)) {
+        for (const s of training.filter((s) => s.day === dayName)) {
           add(iso(date), {
             time: s.time.split('–')[0].trim(),
             label: s.team,
@@ -107,7 +128,7 @@ export default function Calendar() {
       list.sort((a, b) => timeSort(a.time) - timeSort(b.time))
     }
     return map
-  }, [month, showTraining, fixtures])
+  }, [month, showTraining, fixtures, bookings, training])
 
   // calendar grid: leading blanks (Monday-first) + days
   const firstWeekday = (month.getDay() + 6) % 7
@@ -146,7 +167,7 @@ export default function Calendar() {
               →
             </button>
           </div>
-          <label className="flex items-center gap-2 text-sm font-semibold text-coal-500 cursor-pointer">
+          {training.length > 0 && <label className="flex items-center gap-2 text-sm font-semibold text-coal-500 cursor-pointer">
             <input
               type="checkbox"
               checked={showTraining}
@@ -154,7 +175,7 @@ export default function Calendar() {
               className="accent-club-700 h-4 w-4"
             />
             Show weekly training
-          </label>
+          </label>}
         </div>
 
         {/* legend: colour = which space the slot occupies */}
@@ -208,8 +229,7 @@ export default function Calendar() {
 
         <p className="mt-4 text-xs text-coal-400">
           Matches (in CAPS) come automatically from Kildare GAA fixtures. Bookings and events are
-          added by club admins; weekly training repeats from the schedule below. Hover any entry
-          for full details.
+          added by club admins. Hover any entry for full details.
         </p>
 
         {/* book a slot */}
@@ -217,18 +237,27 @@ export default function Calendar() {
           Book a Slot
         </h2>
         <p className="text-sm text-coal-500 mb-6 pl-5">
-          See a free slot on a pitch, the astro or the hall? Request it here — club teams and
-          external groups welcome.
+          Club teams and outside groups are both welcome.
         </p>
-        <BookingRequest />
+        {bookingState === 'on' ? (
+          <a
+            href="#/bookings"
+            className="inline-block ml-5 bg-club-700 hover:bg-club-600 text-white font-bold px-6 py-3 rounded-lg transition-colors"
+          >
+            See what’s free and book
+          </a>
+        ) : (
+          <BookingRequest />
+        )}
 
         {/* weekly training schedule */}
+        {training.length > 0 && <>
         <h2 className="font-display text-2xl uppercase mt-14 mb-6 border-l-4 border-club-700 pl-4">
           Weekly Training Schedule
         </h2>
         <div className="space-y-8">
           {TRAINING_DAYS.map((day) => {
-            const sessions = schedule.filter((s) => s.day === day)
+            const sessions = training.filter((s) => s.day === day)
             if (sessions.length === 0) return null
             return (
               <div key={day}>
@@ -253,6 +282,7 @@ export default function Calendar() {
             )
           })}
         </div>
+        </>}
       </div>
     </div>
   )

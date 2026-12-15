@@ -11,9 +11,12 @@
     "sync:fixtures": "node scripts/sync-fixtures.mjs",
     "sync:lotto": "node scripts/sync-lotto.mjs",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:bookings": "node scripts/dev-bookings.mjs",
+    "test": "node --test --test-force-exit scripts/bookings.test.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "@tailwindcss/vite": "^4.3.2",
     "@types/qrcode": "^1.5.6",
     "qrcode": "^1.5.4",

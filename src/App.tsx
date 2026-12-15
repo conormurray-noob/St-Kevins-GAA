@@ -11,6 +11,7 @@ import Social from './pages/Social'
 import Community from './pages/Community'
 import Saints from './pages/Saints'
 import Bookings from './pages/Bookings'
+import BookingsAdmin from './pages/BookingsAdmin'
 import Sponsors from './pages/Sponsors'
 import Teams from './pages/Teams'
 import ClubInfo from './pages/ClubInfo'
@@ -67,6 +68,7 @@ const ALL_LINKS: NavLink[] = NAV.flatMap((g) => (g.children ? g.children : [{ pa
 function pageFromHash(): Page {
   const hash = window.location.hash.replace('#/', '')
   if (hash === 'schedule') return 'calendar' // old link alias
+  if (hash === 'bookings-admin') return hash // not in the menu
   return (ALL_LINKS.find((n) => n.page === hash)?.page ?? 'home') as Page
 }
 
@@ -226,6 +228,7 @@ export default function App() {
         {page === 'community' && <Community />}
         {page === 'saints' && <Saints />}
         {page === 'bookings' && <Bookings />}
+        {page === 'bookings-admin' && <BookingsAdmin />}
         {page === 'sponsors' && <Sponsors />}
         {page === 'teams' && <Teams />}
         {page === 'club' && <ClubInfo />}
