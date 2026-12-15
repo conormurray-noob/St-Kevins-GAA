@@ -1,9 +1,38 @@
 {
-  "currentJackpot": "€10,200",
-  "nextDraw": "December 15, 2026",
+  "currentJackpot": "€10,400",
+  "nextDraw": "December 22, 2026",
   "entriesClose": "Entries close 6pm on draw night",
   "playUrl": "https://stkevinsgfckildare.clubzap.com/categories/lotto/products",
   "draws": [
+    {
+      "date": "Tuesday 15 December 2026",
+      "numbers": [
+        7,
+        11,
+        20,
+        23
+      ],
+      "jackpot": "€10,200",
+      "jackpotWon": false,
+      "winners": [
+        {
+          "name": "Dawn & Marie (Online)",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "Adrienne O'Connor c/o Eamonn O'Connor",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "T Carthy c/o Changes Hairdressers",
+          "prize": "Lucky Dip"
+        },
+        {
+          "name": "Noelle Hensey (Online)",
+          "prize": "Lucky Dip"
+        }
+      ]
+    },
     {
       "date": "Tuesday 8 December 2026",
       "numbers": [
@@ -203,35 +232,6 @@
         },
         {
           "name": "Mary Reilly c/o Mary Reilly",
-          "prize": "Lucky Dip"
-        }
-      ]
-    },
-    {
-      "date": "Tuesday 20 October 2026",
-      "numbers": [
-        11,
-        12,
-        17,
-        18
-      ],
-      "jackpot": "€8,600",
-      "jackpotWon": false,
-      "winners": [
-        {
-          "name": "Damien & Elaine McNulty (Online)",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Dean O Regan (Online)",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Adrienne O'Connor c/o Eamonn O'Connor",
-          "prize": "Lucky Dip"
-        },
-        {
-          "name": "Geraldine Kenna c/o Geraldine Kenna",
           "prize": "Lucky Dip"
         }
       ]
