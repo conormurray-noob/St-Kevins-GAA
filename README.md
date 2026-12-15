@@ -89,3 +89,20 @@ Playwright-based checks used during development (`node <script> <output-dir>`):
 - `check-dist.mjs` — verifies a build works from `file://`
 - `check-cms.mjs` — verifies admin loads and content pipeline works
 - `check-publish.mjs` — end-to-end publish through the admin UI
+
+## Pitch and hall bookings
+
+`#/bookings` is a public calendar. Club members request slots for free and the
+club approves them at `#/bookings-admin`. Outside groups pay by card and are
+booked straight away. Home matches block the Main Pitch automatically.
+
+Settings, in Netlify under Environment variables (redeploy after changing them):
+
+| Setting | What it does |
+|---|---|
+| `BOOKINGS_ADMIN_PASSCODE` | Passcode for the approval page, 12 characters or more. Online booking stays off until it's set. |
+| `STRIPE_SECRET_KEY` | Turns on card payments. Until it's set, outside hire arrives as a request. Refunds are made in Stripe. |
+
+Prices and which spaces can be booked are in the admin under Facilities.
+
+To try it locally, run `npm run dev:bookings` and `npm run dev`. `npm test` runs the booking tests.

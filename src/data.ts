@@ -9,6 +9,7 @@ export type Page =
   | 'community'
   | 'saints'
   | 'bookings'
+  | 'bookings-admin'
   | 'sponsors'
   | 'teams'
   | 'club'
@@ -72,6 +73,8 @@ export interface Facility {
   description: string
   rate?: string
   note?: string
+  onlineBooking?: boolean
+  hirePerHour?: number | null
 }
 
 export interface ClubEvent {
