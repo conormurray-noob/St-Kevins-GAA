@@ -8,8 +8,10 @@ export default function Home({ navigate }: { navigate: (p: Page) => void }) {
   const { fixtures, results } = useFixtures()
   const lotto = useLotto()
   const featured = news.find((n) => n.featured) ?? news[0]
-  const nextFixture = fixtures[0]
-  const latestDraw = lotto.draws[0]
+  // Either list can be empty, e.g. no fixtures in the off-season
+  const nextFixture = fixtures.at(0)
+  const latestResult = results.at(0)
+  const latestDraw = lotto.draws.at(0)
 
   return (
     <div>
@@ -53,23 +55,34 @@ export default function Home({ navigate }: { navigate: (p: Page) => void }) {
           {/* Next fixture panel */}
           <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/10 p-6">
             <div className="text-xs font-bold uppercase tracking-[0.2em] text-club-400 mb-4">Next Fixture</div>
-            <div className="text-sm text-coal-300 mb-1">{nextFixture.competition}</div>
-            <div className="font-display text-2xl uppercase leading-snug">
-              {nextFixture.home} <span className="text-club-500">v</span> {nextFixture.away}
-            </div>
-            <div className="mt-4 flex items-center gap-3 text-sm text-coal-200">
-              <span className="bg-club-700 text-white font-bold px-3 py-1 rounded">{nextFixture.date}</span>
-              <span>{nextFixture.time}</span>
-              <span>· {nextFixture.venue}</span>
-            </div>
-            <div className="mt-6 pt-5 border-t border-white/10">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-club-400 mb-2">Latest Result</div>
-              <div className="text-sm">
-                {results[0].home} <span className="font-display">{results[0].homeScore}</span> — {' '}
-                <span className="font-display">{results[0].awayScore}</span> {results[0].away}
+            {nextFixture ? (
+              <>
+                <div className="text-sm text-coal-300 mb-1">{nextFixture.competition}</div>
+                <div className="font-display text-2xl uppercase leading-snug">
+                  {nextFixture.home} <span className="text-club-500">v</span> {nextFixture.away}
+                </div>
+                <div className="mt-4 flex items-center gap-3 text-sm text-coal-200">
+                  <span className="bg-club-700 text-white font-bold px-3 py-1 rounded">{nextFixture.date}</span>
+                  <span>{nextFixture.time}</span>
+                  <span>· {nextFixture.venue}</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="font-display text-2xl uppercase leading-snug">No games scheduled</div>
+                <p className="mt-2 text-sm text-coal-300">New fixtures will appear here as soon as they’re announced.</p>
+              </>
+            )}
+            {latestResult && (
+              <div className="mt-6 pt-5 border-t border-white/10">
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-club-400 mb-2">Latest Result</div>
+                <div className="text-sm">
+                  {latestResult.home} <span className="font-display">{latestResult.homeScore}</span> — {' '}
+                  <span className="font-display">{latestResult.awayScore}</span> {latestResult.away}
+                </div>
+                <div className="text-xs text-coal-400 mt-1">{latestResult.competition} · {latestResult.venue}</div>
               </div>
-              <div className="text-xs text-coal-400 mt-1">{results[0].competition} · {results[0].venue}</div>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -81,7 +94,7 @@ export default function Home({ navigate }: { navigate: (p: Page) => void }) {
             <span className="font-display uppercase">Club Lotto Jackpot</span>
             <span className="font-display text-3xl">{lotto.currentJackpot}</span>
             <div className="hidden sm:flex gap-1.5">
-              {latestDraw.numbers.map((n) => (
+              {latestDraw?.numbers.map((n) => (
                 <LottoBall key={n} n={n} small />
               ))}
             </div>
@@ -155,15 +168,15 @@ export default function Home({ navigate }: { navigate: (p: Page) => void }) {
           <SectionHeading
             action={
               <button onClick={() => navigate('fixtures')} className="text-club-700 font-bold text-sm uppercase hover:underline">
-                All Fixtures →
+                {nextFixture ? 'All Fixtures →' : 'All Results →'}
               </button>
             }
           >
-            Upcoming Fixtures
+            {nextFixture ? 'Upcoming Fixtures' : 'Recent Results'}
           </SectionHeading>
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {fixtures.map((f) => (
-              <FixtureCard key={f.id} fixture={f} />
+            {(nextFixture ? fixtures : results.slice(0, 4)).map((f) => (
+              <FixtureCard key={f.id} fixture={f} result={!nextFixture} />
             ))}
           </div>
         </div>

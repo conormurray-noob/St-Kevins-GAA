@@ -56,7 +56,7 @@ export default function Fixtures() {
           ))}
         </div>
         {list.length === 0 && (
-          <p className="text-coal-400">No {code === 'Ladies' ? 'ladies' : "men's"} {tab} listed right now.</p>
+          <p className="text-coal-400">No {code === 'All' ? '' : code === 'Ladies' ? 'ladies ' : "men's "}{tab} listed right now.</p>
         )}
 
         <p className="mt-10 text-sm text-coal-400">
