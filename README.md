@@ -106,4 +106,8 @@ Settings, in Netlify under Environment variables (redeploy after changing them):
 
 Prices and which spaces can be booked are in the admin under Facilities.
 
+To test real Stripe without real money, set the passcode and an `sk_test_` key for Deploy
+Previews only, then open a pull request. Previews ignore live keys. They only pick up changed
+settings when they rebuild, and a rebuild is skipped if no files changed.
+
 To try it locally, run `npm run dev:bookings` and `npm run dev`. `npm test` runs the booking tests.
