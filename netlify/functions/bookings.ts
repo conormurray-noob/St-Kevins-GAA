@@ -6,6 +6,8 @@
 // Settings (Netlify → Site configuration → Environment variables):
 //   BOOKINGS_ADMIN_PASSCODE  12+ characters. Until it's set, online booking is
 //                            off and the site shows the old request-by-email page.
+//   BOOKINGS_MEMBER_CODE     optional. The code members type to book for free (STK if
+//                            not set). Every request still needs approval.
 //   STRIPE_SECRET_KEY        optional. Until it's set, outside hire is a request
 //                            the club approves, with no online payment.
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
@@ -52,6 +54,7 @@ const facilities: FacilityRule[] = (
 const groups = [...teamsJson.teams.map((t) => t.name), OTHER_GROUP]
 
 const env = (name: string) => process.env[name]?.trim() || ''
+const memberCode = () => (env('BOOKINGS_MEMBER_CODE') || 'STK').toUpperCase()
 const passcode = () => (env('BOOKINGS_ADMIN_PASSCODE').length >= 12 ? env('BOOKINGS_ADMIN_PASSCODE') : '')
 
 // Test copies of the site (deploy previews) must never take real money
@@ -210,8 +213,14 @@ function removeWhere(bookings: Booking[], test: (b: Booking) => boolean): number
 async function memberRequest(s: Store, ctx: Ctx, body: Body) {
   const slot = checkSlot(body, facilities, { daysAhead: MEMBER_DAYS_AHEAD, maxHours: 4 })
   const contact = checkContact(body, false)
+  if (body.isMember !== true) throw new BookingError('Please tick the box to say you are a club member.')
   if (!groups.includes(String(body.group))) throw new BookingError('Please choose your team or group.')
   const dates = weeklyDates(slot.date, body.weeks)
+  await limit(s, ctx, 'code', 15, 60, false)
+  if (String(body.code ?? '').trim().toUpperCase() !== memberCode()) {
+    await limit(s, ctx, 'code', 15, 60)
+    throw new BookingError('That club code is not right.')
+  }
   await limit(s, ctx, 'request', 20, 60)
   const matches = await getMatches()
   const added = await change(s, (all) =>

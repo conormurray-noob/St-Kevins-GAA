@@ -11,7 +11,7 @@
       "hirePerHour": 40
     },
     {
-      "name": "Main Pitch",
+      "name": "Front Pitch",
       "description": "Full-size grass pitch with spectator area — our championship home ground.",
       "rate": "On request",
       "note": "Subject to fixtures and pitch condition.",
@@ -19,7 +19,7 @@
       "hirePerHour": null
     },
     {
-      "name": "Back Pitch",
+      "name": "Back Pitch (Large)",
       "description": "Full-size grass pitch, perfect for challenge games and league fixtures.",
       "rate": "On request",
       "note": "",
@@ -27,7 +27,7 @@
       "hirePerHour": null
     },
     {
-      "name": "Training Pitch",
+      "name": "Back Pitch (Small)",
       "description": "Smaller grass pitch for drills, juvenile sessions and warm-ups.",
       "rate": "On request",
       "note": "",

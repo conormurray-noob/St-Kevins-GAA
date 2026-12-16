@@ -15,9 +15,9 @@ interface CalEntry {
 
 // Colour-coding by the space each slot occupies
 const VENUE_STYLE = {
-  'Main Pitch': 'bg-club-700 text-white',
-  'Back Pitch': 'bg-amber-500 text-coal-950',
-  'Training Pitch': 'bg-emerald-600 text-white',
+  'Front Pitch': 'bg-club-700 text-white',
+  'Back Pitch (Large)': 'bg-amber-500 text-coal-950',
+  'Back Pitch (Small)': 'bg-emerald-600 text-white',
   Astro: 'bg-sky-600 text-white',
   Hall: 'bg-violet-600 text-white',
   Clubhouse: 'bg-coal-800 text-white',
@@ -30,10 +30,10 @@ function venueKey(venue: string): VenueKey {
   const v = venue.toLowerCase()
   if (v.includes('astro')) return 'Astro'
   if (v.includes('hall')) return 'Hall'
-  if (v.includes('back')) return 'Back Pitch'
-  if (v.includes('training') || v.includes('pitch 2') || v.includes('small')) return 'Training Pitch'
+  if (v.includes('training') || v.includes('pitch 2') || v.includes('small')) return 'Back Pitch (Small)'
+  if (v.includes('back')) return 'Back Pitch (Large)'
   if (v.includes('saints') || v.includes('bar') || v.includes('restaurant') || v.includes('clubhouse')) return 'Clubhouse'
-  if (v.includes('main') || v.includes('kevin') || v.includes('staplestown')) return 'Main Pitch'
+  if (v.includes('front') || v.includes('main') || v.includes('kevin') || v.includes('staplestown')) return 'Front Pitch'
   return 'Away / Other'
 }
 

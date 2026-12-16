@@ -67,7 +67,7 @@ export default function BookingsAdmin() {
   const [typed, setTyped] = useState('')
   const [data, setData] = useState<AdminData | null>(null)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ good: boolean; text: string } | null>(null)
+  const [message, setMessage] = useState<{ good: boolean; text: string; links?: { label: string; href: string }[] } | null>(null)
   const [moving, setMoving] = useState<AdminBooking | null>(null)
   const [adding, setAdding] = useState(false)
 
@@ -166,6 +166,23 @@ export default function BookingsAdmin() {
 
   const tell = (b: AdminBooking) => (b.contact ? ` Please let ${b.contact.name} know.` : '')
 
+  function notAMember(b: AdminBooking, series: boolean) {
+    if (!window.confirm(`Free up this slot and ask ${b.contact?.name ?? 'them'} to book as an outside group? This can't be undone.`)) return
+    void act({ action: 'admin-remove', id: b.id, series }, () => '').then((ok) => {
+      if (!ok) return
+      const text = `Hi ${b.contact?.name ?? ''}, thanks for your request for ${b.facility} on ${niceDate(b.date)} at ${b.start}. We can't confirm it as a club activity, but you're welcome to book it as an outside group here: ${window.location.origin}/#/bookings`
+      const links = []
+      if (b.contact?.phone) links.push({ label: 'Open the text', href: `sms:${b.contact.phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(text)}` })
+      if (b.contact?.email) {
+        links.push({
+          label: 'Open the email',
+          href: `mailto:${b.contact.email}?subject=${encodeURIComponent("Your St. Kevin's booking request")}&body=${encodeURIComponent(text)}`,
+        })
+      }
+      setMessage({ good: true, text: `The slot is free again. Now let ${b.contact?.name ?? 'them'} know. The message is ready to send:`, links })
+    })
+  }
+
   const contactLine = (b: AdminBooking) =>
     b.contact && (
       <p className="text-sm text-coal-600 mt-1">
@@ -199,6 +216,11 @@ export default function BookingsAdmin() {
         {message && (
           <p role="status" className={`mb-6 rounded-lg p-4 font-semibold ${message.good ? 'bg-emerald-50 text-emerald-900' : 'bg-club-50 text-club-800'}`}>
             {message.text}
+            {message.links && (
+              <span className="mt-3 flex flex-wrap gap-2">
+                {message.links.map((l) => <a key={l.label} href={l.href} className={dark}>{l.label}</a>)}
+              </span>
+            )}
           </p>
         )}
         {!data.payments && (
@@ -228,7 +250,7 @@ export default function BookingsAdmin() {
                     {b.label} already {already === 1 ? 'has 1 slot' : `have ${already} slots`} that week.
                   </p>
                 )}
-                <div className="flex gap-2 mt-3">
+                <div className="flex flex-wrap gap-2 mt-3">
                   <button
                     disabled={busy}
                     className={dark}
@@ -237,6 +259,9 @@ export default function BookingsAdmin() {
                     Approve{series.length > 1 && ` all ${series.length}`}
                   </button>
                   <button disabled={busy} className={light} onClick={() => remove(b, series.length > 1, 'Decline')}>Decline</button>
+                  {b.kind === 'member' && (
+                    <button disabled={busy} className={light} onClick={() => notAMember(b, series.length > 1)}>Not a member</button>
+                  )}
                 </div>
               </li>
             )

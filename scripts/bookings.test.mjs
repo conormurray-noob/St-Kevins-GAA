@@ -35,7 +35,7 @@ async function slots(from, to = from) {
 }
 const admin = (action, rest = {}) => call({ action, passcode: PASS, ...rest })
 const member = (rest) =>
-  call({ action: 'member', facility: ASTRO, start: '19:00', end: '20:00', group: 'U14 Boys', ...person, ...rest })
+  call({ action: 'member', facility: ASTRO, start: '19:00', end: '20:00', group: 'U14 Boys', isMember: true, code: 'stk ', ...person, ...rest })
 const hire = (rest) => call({ action: 'hire', facility: ASTRO, start: '19:00', end: '20:00', ...person, ...rest })
 
 test('member request is free, waits for approval, then shows as booked', async () => {
@@ -127,6 +127,9 @@ test('bad requests are refused', async () => {
     { date: day(11), start: '20:00', end: '19:00' },
     { date: day(11), start: '10:00', end: '18:00' },
     { date: day(11), group: 'Made-up team' },
+    { date: day(11), isMember: false },
+    { date: day(11), code: 'WRONG' },
+    { date: day(11), code: '' },
     { date: day(11), phone: '1' },
     { date: day(11), name: '' },
     { date: day(11), weeks: 99 },
@@ -169,14 +172,14 @@ test('a test copy of the site refuses to use a real Stripe key', async () => {
   assert.equal(r.payUrl, undefined)
 })
 
-test('home matches block the main pitch; away games do not', () => {
+test('home matches block the front pitch; away games do not', () => {
   const f = { team: 'Junior Men', iso: '2027-03-06', time: '14:30' }
   const m = matchesFromFixtures([
     { ...f, home: "St Kevin's", away: 'Clane', venue: 'Staplestown' },
     { ...f, home: 'Clane', away: "St Kevin's", venue: 'Clane' },
     { ...f, time: 'TBC', home: "St Kevin's", away: 'Clane', venue: 'Staplestown' },
   ])
-  assert.deepEqual(m, [{ facility: 'Main Pitch', date: '2027-03-06', start: '14:30', end: '16:00', label: 'Junior Men v Clane' }])
+  assert.deepEqual(m, [{ facility: 'Front Pitch', date: '2027-03-06', start: '14:30', end: '16:00', label: 'Junior Men v Clane' }])
 })
 
 test('old personal details are wiped', () => {

@@ -125,7 +125,7 @@ collections:
               - { name: title, label: 'Title', widget: string }
               - { name: date, label: 'Date', widget: datetime, format: 'YYYY-MM-DD', time_format: false }
               - { name: time, label: 'Time', widget: string, required: false, hint: 'e.g. 19:00 or 19:00 – 20:00' }
-              - { name: venue, label: 'Location', widget: string, required: false, hint: 'Main Pitch, Astro, Hall, Saints Bar… (sets the colour on the calendar)' }
+              - { name: venue, label: 'Location', widget: string, required: false, hint: 'Front Pitch, Astro, Hall, Saints Bar… (sets the colour on the calendar)' }
               - name: type
                 label: 'Type'
                 widget: select
@@ -187,7 +187,7 @@ collections:
                 options: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
               - { name: team, label: 'Team', widget: string }
               - { name: time, label: 'Time', widget: string, hint: 'e.g. 19:30 – 21:00' }
-              - { name: venue, label: 'Location', widget: string, hint: 'Main Pitch, Astro, Pitch 2, Hall…' }
+              - { name: venue, label: 'Location', widget: string, hint: 'Front Pitch, Back Pitch (Large), Back Pitch (Small), Astro, Hall…' }
               - { name: coach, label: 'Coach', widget: string }
 
   - name: gallery
