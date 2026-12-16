@@ -276,6 +276,7 @@ export default function App() {
           <div className="mx-auto max-w-7xl px-4 py-4 text-xs flex flex-col sm:flex-row justify-between gap-2">
             <span>© {new Date().getFullYear()} St. Kevin's GAA Club. All rights reserved.</span>
             <span>Ní neart go cur le chéile — there is no strength without unity</span>
+            <a href="/admin/" className="font-semibold underline hover:text-white">Admin sign in</a>
           </div>
         </div>
       </footer>
