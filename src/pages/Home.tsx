@@ -7,8 +7,9 @@ import InstagramFeed from '../components/InstagramFeed'
 export default function Home({ navigate }: { navigate: (p: Page) => void }) {
   const { fixtures, results } = useFixtures()
   const lotto = useLotto()
-  const featured = news.find((n) => n.featured) ?? news[0]
-  // Either list can be empty, e.g. no fixtures in the off-season
+  // Any of these can be empty, e.g. no fixtures in the off-season or no news yet
+  const featured = news.find((n) => n.featured) ?? news.at(0)
+  const otherNews = news.filter((n) => n !== featured).slice(0, 2)
   const nextFixture = fixtures.at(0)
   const latestResult = results.at(0)
   const latestDraw = lotto.draws.at(0)
@@ -109,6 +110,7 @@ export default function Home({ navigate }: { navigate: (p: Page) => void }) {
       </section>
 
       {/* News */}
+      {featured && (
       <section className="mx-auto max-w-7xl px-4 py-16">
         <SectionHeading
           action={
@@ -136,7 +138,7 @@ export default function Home({ navigate }: { navigate: (p: Page) => void }) {
               <p className="text-coal-200 text-sm mt-2 line-clamp-2">{featured.excerpt}</p>
             </div>
           </article>
-          {news.slice(1, 3).map((article) => (
+          {otherNews.map((article) => (
             <article
               key={article.id}
               className="group bg-white rounded-2xl border border-coal-100 shadow-sm overflow-hidden cursor-pointer"
@@ -161,6 +163,7 @@ export default function Home({ navigate }: { navigate: (p: Page) => void }) {
           ))}
         </div>
       </section>
+      )}
 
       {/* Fixtures preview */}
       <section className="bg-coal-50">
