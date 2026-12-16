@@ -4,7 +4,7 @@ import { LottoBall, PageHeader } from '../components/ui'
 
 export default function Lotto() {
   const lotto = useLotto()
-  const latest = lotto.draws[0]
+  const latest = lotto.draws.at(0)
 
   return (
     <div>
@@ -78,6 +78,7 @@ export default function Lotto() {
 
       <div className="mx-auto max-w-7xl px-4 py-14">
         {/* Latest draw */}
+        {latest && (
         <div className="bg-white rounded-2xl border border-coal-100 shadow-sm p-8 mb-10">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <h2 className="font-display text-2xl uppercase">Latest Draw</h2>
@@ -105,6 +106,7 @@ export default function Lotto() {
             </ul>
           </div>
         </div>
+        )}
 
         {/* Previous draws */}
         <h2 className="font-display text-xl uppercase mb-5">Previous Draws</h2>

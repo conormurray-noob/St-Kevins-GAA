@@ -60,6 +60,9 @@ export default function News() {
             ))}
           </div>
         )}
+        {news.length === 0 && (
+          <p className="text-center text-coal-500">No news just yet. Check back soon.</p>
+        )}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((article) => (
             <article
