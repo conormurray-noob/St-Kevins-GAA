@@ -146,6 +146,21 @@ interface StripeSession {
   amount_total: number
 }
 
+// Says what's wrong in plain words, without ever showing any of the key
+function stripeHint(status: number, text: string): string {
+  const key = stripeKey()
+  if (!/^(sk|rk)_test_/.test(key)) return 'the saved key does not start with sk_test_.'
+  if (!/^\w+$/.test(key)) return 'the saved key has dots, stars or spaces in it, so it is probably the shortened version.'
+  if (status === 401) return `Stripe does not recognise the saved key, which is ${key.length} characters long.`
+  let error: { code?: string; param?: string; type?: string } = {}
+  try {
+    error = JSON.parse(text).error ?? {}
+  } catch {
+    // not JSON, so just give the status
+  }
+  return `Stripe said ${[status, error.type, error.code, error.param].filter(Boolean).join(', ')}.`
+}
+
 async function stripe(path: string, params?: Record<string, string>, idempotencyKey?: string): Promise<StripeSession> {
   // BOOKINGS_STRIPE_API only exists so local tests can use a stand-in for Stripe
   const r = await fetch(`${env('BOOKINGS_STRIPE_API') || 'https://api.stripe.com'}/v1/${path}`, {
@@ -159,8 +174,10 @@ async function stripe(path: string, params?: Record<string, string>, idempotency
     signal: AbortSignal.timeout(8000),
   })
   if (!r.ok) {
-    console.error('Stripe error', r.status, (await r.text()).slice(0, 400))
-    throw new BookingError('Card payment is not available right now. Please try again shortly.', 502)
+    const text = await r.text()
+    console.error('Stripe error', r.status, text.slice(0, 400))
+    const hint = live ? '' : ` (Test copy only: ${stripeHint(r.status, text)})`
+    throw new BookingError(`Card payment is not available right now. Please try again shortly.${hint}`, 502)
   }
   return (await r.json()) as StripeSession
 }
