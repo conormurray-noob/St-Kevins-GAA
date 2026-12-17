@@ -1,0 +1,43 @@
+name: Publish content without a rebuild
+
+# Every publish from the editor (/admin) commits to content/. This bundles it
+# into content/live.json, which the site reads straight from GitHub, so changes
+# appear within a few minutes without a Netlify rebuild (each costs credits).
+on:
+  push:
+    branches: [main]
+    paths: ['content/**', 'public/uploads/**', '!content/live.json', '!content/fixtures.json', '!content/lotto.json']
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# Several quick publishes in a row: run one at a time, always on the latest content
+concurrency:
+  group: live-content
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: node scripts/build-live-content.mjs
+
+      - name: Commit content/live.json (if changed)
+        run: |
+          git config user.name "club-content-bundle"
+          git config user.email "actions@github.com"
+          git add content/live.json
+          git diff --cached --quiet && echo "Already up to date" && exit 0
+          git commit -m "Bundle published content [skip netlify]"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done
+          exit 1

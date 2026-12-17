@@ -12,7 +12,8 @@ edited through the **admin panel** — a set of simple forms.
 ## The golden rule
 
 Find the section in the left-hand menu → change the fields → press **Publish**.
-The website updates itself about a minute later. You can't break anything —
+The website updates itself within about 5 minutes (refresh the page to see it).
+You can't break anything —
 every change is saved with history and can be undone.
 
 ## What each section does
@@ -48,8 +49,8 @@ every change is saved with history and can be undone.
 1. Click **📰 News** → **New News Article**
 2. Headline, date, category, upload a photo, short summary, then the report
    (empty line between paragraphs)
-3. **Publish** — it appears on the News page instantly (the preview on the
-   right shows exactly how it will look)
+3. **Publish** — it appears on the News page within about 5 minutes (the
+   preview on the right shows exactly how it will look)
 
 **Put a training session on the calendar:** it's automatic — anything in
 🏋️ Training Schedule repeats every week. One-off sessions go in 📅 Calendar
