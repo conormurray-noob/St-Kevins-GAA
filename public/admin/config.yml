@@ -90,6 +90,17 @@ collections:
           - { name: nextDraw, label: 'Next Draw', widget: string, hint: 'e.g. Tuesday 14 July, 8pm' }
           - { name: entriesClose, label: 'Entry Deadline', widget: string }
           - { name: playUrl, label: 'Play Online Link', widget: string }
+          - name: tickets
+            label: 'Tickets for Sale'
+            label_singular: 'Ticket'
+            widget: list
+            required: false
+            hint: 'Copied from the ClubZap shop every night, so changes made here will be replaced. Change prices in ClubZap.'
+            fields:
+              - { name: name, label: 'Name', widget: string }
+              - { name: detail, label: 'Details', widget: string, required: false }
+              - { name: price, label: 'Price', widget: string }
+              - { name: url, label: 'ClubZap Buy Link', widget: string }
           - name: draws
             label: 'Draw Results (newest first)'
             label_singular: 'Draw'
