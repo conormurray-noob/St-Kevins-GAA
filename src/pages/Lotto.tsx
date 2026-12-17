@@ -1,5 +1,4 @@
 import { useLotto } from '../live'
-import { club } from '../content'
 import { LottoBall, PageHeader } from '../components/ui'
 
 export default function Lotto() {
@@ -25,56 +24,22 @@ export default function Lotto() {
           </div>
           <div className="md:text-right">
             <a
-              href={club.lottoEmbedUrl ? '#play' : lotto.playUrl}
-              target={club.lottoEmbedUrl ? undefined : '_blank'}
+              // ClubZap blocks its buying page inside other sites, so open it directly
+              href={lotto.playUrl}
+              target="_blank"
               rel="noreferrer"
-              onClick={(e) => {
-                if (!club.lottoEmbedUrl) return
-                e.preventDefault()
-                document.getElementById('play')?.scrollIntoView({ behavior: 'smooth' })
-              }}
               className="inline-block bg-coal-950 hover:bg-coal-800 font-bold uppercase tracking-wide px-8 py-4 rounded-xl transition-colors"
             >
               Play Online — 3 lines for €5
             </a>
             <p className="mt-3 text-sm text-club-200">
+              Opens our secure lotto shop on ClubZap. You must be 18 or over to play.
+              <br />
               Tickets also available in local shops and at the clubhouse.
             </p>
           </div>
         </div>
       </div>
-
-      {/* Buy tickets without leaving the site: ClubZap's shop, embedded
-          (ClubZap serves embeddable pages when ?iframe=1 is added) */}
-      {club.lottoEmbedUrl && (
-        <div id="play" className="mx-auto max-w-7xl px-4 pt-14 scroll-mt-24">
-          <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-            <h2 className="font-display text-2xl uppercase border-l-4 border-club-700 pl-4">Play Online</h2>
-            <a
-              href={lotto.playUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-club-700 font-bold text-sm uppercase hover:underline"
-            >
-              Trouble paying here? Open in a new tab →
-            </a>
-          </div>
-          <div className="bg-white rounded-2xl border border-coal-100 shadow-sm overflow-hidden">
-            <iframe
-              src={club.lottoEmbedUrl}
-              title="Buy St. Kevin's lotto tickets"
-              className="block w-full"
-              style={{ height: 900, border: 'none' }}
-              allow="payment"
-              loading="lazy"
-            />
-          </div>
-          <p className="mt-2 text-xs text-coal-400">
-            Tickets are sold and paid for securely through ClubZap, the club's licensed lotto
-            provider. You must be 18 or over to play.
-          </p>
-        </div>
-      )}
 
       <div className="mx-auto max-w-7xl px-4 py-14">
         {/* Latest draw */}

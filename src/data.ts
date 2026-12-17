@@ -173,7 +173,6 @@ export interface ClubDetails {
   instagram: string
   membershipUrl?: string
   whatsappUrl?: string
-  lottoEmbedUrl?: string
 }
 
 export interface LottoInfo {
