@@ -1,7 +1,8 @@
 # Decap CMS configuration for St. Kevin's GAA
 # The sidebar mirrors the website: one entry per page/section of the site.
-# Locally it saves straight to disk (`npm run cms`); in production it uses
-# Netlify Identity + Git Gateway and publishes in ~1 minute.
+# Locally it saves straight to disk (`npm run cms`). In production, publishing
+# commits to GitHub; the site picks changes up from content/live.json within a
+# few minutes without a Netlify rebuild (see scripts/build-live-content.mjs).
 
 # Editor logins via DecapBridge (invite users at decapbridge.com)
 backend:

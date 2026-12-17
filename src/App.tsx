@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { type Page } from './data'
-import { club } from './content'
+import { club, loadLiveContent } from './content'
 import Home from './pages/Home'
 import News from './pages/News'
 import Fixtures from './pages/Fixtures'
@@ -75,6 +75,12 @@ function pageFromHash(): Page {
 export default function App() {
   const [page, setPage] = useState<Page>(pageFromHash)
   const [menuOpen, setMenuOpen] = useState(false)
+  // Pages first show the content this build was made with, then redraw once
+  // anything published from the editor since then has loaded
+  const [, setContentVersion] = useState(0)
+  useEffect(() => {
+    loadLiveContent().then((changed) => changed && setContentVersion((v) => v + 1))
+  }, [])
 
   useEffect(() => {
     const onHash = () => {
