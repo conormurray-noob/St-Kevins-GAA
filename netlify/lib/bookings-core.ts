@@ -237,8 +237,8 @@ interface RawFixture {
   venue: string
 }
 
-// Home games from the Kildare GAA feed take up the main pitch, so nobody can
-// book over a match. The feed doesn't say which pitch, so Main Pitch is assumed.
+// Home games from the Kildare GAA feed take up the front pitch, so nobody can
+// book over a match. The feed doesn't say which pitch, so Front Pitch is assumed.
 export function matchesFromFixtures(fixtures: RawFixture[]): Match[] {
   return fixtures.flatMap((f) => {
     const atHome = /kevin|staplestown/i.test(f.venue)
@@ -248,6 +248,6 @@ export function matchesFromFixtures(fixtures: RawFixture[]): Match[] {
     const endMin = Math.min(toMin(start) + 90, toMin(CLOSE))
     const end = `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`
     const other = /kevin/i.test(f.home) ? f.away : f.home
-    return [{ facility: 'Main Pitch', date: f.iso, start, end, label: `${f.team} v ${other}` }]
+    return [{ facility: 'Front Pitch', date: f.iso, start, end, label: `${f.team} v ${other}` }]
   })
 }

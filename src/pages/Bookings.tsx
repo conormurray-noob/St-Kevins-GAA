@@ -95,6 +95,7 @@ export default function Bookings() {
   const [date, setDate] = useState(() => iso(new Date()))
   const [facility, setFacility] = useState<string | null>(null)
   const [choice, setChoice] = useState<Choice | null>(null)
+  const [duration, setDuration] = useState(60)
   const from = monday(date)
   const { state, data, refresh } = useAvailability(from, addDays(from, 6))
   const settled = useCallback(
@@ -130,6 +131,7 @@ export default function Bookings() {
               date={date}
               facility={facility}
               choice={choice}
+              duration={duration}
               onDate={setDate}
               onFacility={setFacility}
               onPick={setChoice}
@@ -143,6 +145,8 @@ export default function Bookings() {
                   payments={data.payments}
                   groups={data.groups}
                   slots={data.slots}
+                  duration={duration}
+                  onDuration={setDuration}
                   onDone={refresh}
                   onClose={() => setChoice(null)}
                 />
@@ -152,8 +156,8 @@ export default function Bookings() {
                   <p className="mt-2 text-coal-600">Tap a free time on the calendar to start.</p>
                   <dl className="mt-4 space-y-3 text-sm">
                     <div>
-                      <dt className="font-bold">Club members</dt>
-                      <dd className="text-coal-600">Free. The club approves each request.</dd>
+                      <dt className="font-bold">Club activities</dt>
+                      <dd className="text-coal-600">For St. Kevin’s teams and groups.</dd>
                     </div>
                     <div>
                       <dt className="font-bold">Outside groups</dt>

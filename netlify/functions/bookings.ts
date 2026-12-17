@@ -6,6 +6,8 @@
 // Settings (Netlify → Site configuration → Environment variables):
 //   BOOKINGS_ADMIN_PASSCODE  12+ characters. Until it's set, online booking is
 //                            off and the site shows the old request-by-email page.
+//   BOOKINGS_MEMBER_CODE     optional. The code members type to book for free (STK if
+//                            not set). Every request still needs approval.
 //   STRIPE_SECRET_KEY        optional. Until it's set, outside hire is a request
 //                            the club approves, with no online payment.
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
@@ -52,6 +54,7 @@ const facilities: FacilityRule[] = (
 const groups = [...teamsJson.teams.map((t) => t.name), OTHER_GROUP]
 
 const env = (name: string) => process.env[name]?.trim() || ''
+const memberCode = () => (env('BOOKINGS_MEMBER_CODE') || 'STK').toUpperCase()
 const passcode = () => (env('BOOKINGS_ADMIN_PASSCODE').length >= 12 ? env('BOOKINGS_ADMIN_PASSCODE') : '')
 
 // Test copies of the site (deploy previews) must never take real money
@@ -143,6 +146,21 @@ interface StripeSession {
   amount_total: number
 }
 
+// Says what's wrong in plain words, without ever showing any of the key
+function stripeHint(status: number, text: string): string {
+  const key = stripeKey()
+  if (!/^(sk|rk)_test_/.test(key)) return 'the saved key does not start with sk_test_.'
+  if (!/^\w+$/.test(key)) return 'the saved key has dots, stars or spaces in it, so it is probably the shortened version.'
+  if (status === 401) return `Stripe does not recognise the saved key, which is ${key.length} characters long.`
+  let error: { code?: string; param?: string; type?: string } = {}
+  try {
+    error = JSON.parse(text).error ?? {}
+  } catch {
+    // not JSON, so just give the status
+  }
+  return `Stripe said ${[status, error.type, error.code, error.param].filter(Boolean).join(', ')}.`
+}
+
 async function stripe(path: string, params?: Record<string, string>, idempotencyKey?: string): Promise<StripeSession> {
   // BOOKINGS_STRIPE_API only exists so local tests can use a stand-in for Stripe
   const r = await fetch(`${env('BOOKINGS_STRIPE_API') || 'https://api.stripe.com'}/v1/${path}`, {
@@ -156,8 +174,10 @@ async function stripe(path: string, params?: Record<string, string>, idempotency
     signal: AbortSignal.timeout(8000),
   })
   if (!r.ok) {
-    console.error('Stripe error', r.status, (await r.text()).slice(0, 400))
-    throw new BookingError('Card payment is not available right now. Please try again shortly.', 502)
+    const text = await r.text()
+    console.error('Stripe error', r.status, text.slice(0, 400))
+    const hint = live ? '' : ` (Test copy only: ${stripeHint(r.status, text)})`
+    throw new BookingError(`Card payment is not available right now. Please try again shortly.${hint}`, 502)
   }
   return (await r.json()) as StripeSession
 }
@@ -210,8 +230,14 @@ function removeWhere(bookings: Booking[], test: (b: Booking) => boolean): number
 async function memberRequest(s: Store, ctx: Ctx, body: Body) {
   const slot = checkSlot(body, facilities, { daysAhead: MEMBER_DAYS_AHEAD, maxHours: 4 })
   const contact = checkContact(body, false)
+  if (body.isMember !== true) throw new BookingError('Please tick the box to say you are a club member.')
   if (!groups.includes(String(body.group))) throw new BookingError('Please choose your team or group.')
   const dates = weeklyDates(slot.date, body.weeks)
+  await limit(s, ctx, 'code', 15, 60, false)
+  if (String(body.code ?? '').trim().toUpperCase() !== memberCode()) {
+    await limit(s, ctx, 'code', 15, 60)
+    throw new BookingError('That club code is not right.')
+  }
   await limit(s, ctx, 'request', 20, 60)
   const matches = await getMatches()
   const added = await change(s, (all) =>

@@ -1,4 +1,4 @@
-import { addDays, clock, CLOSE_HOUR, iso, minutes, monday, niceDate, OPEN_HOUR, type Slot } from '../bookings'
+import { addDays, clock, CLOSE_HOUR, iso, lengthsThatFit, minutes, monday, niceDate, OPEN_HOUR, type Slot } from '../bookings'
 
 export interface Choice {
   facility: string
@@ -23,6 +23,7 @@ export default function BookingCalendar({
   date,
   facility,
   choice,
+  duration,
   onDate,
   onFacility,
   onPick,
@@ -32,10 +33,13 @@ export default function BookingCalendar({
   date: string
   facility: string | null // null = every space on one day; otherwise one space for the week
   choice: Choice | null
+  duration: number // minutes
   onDate: (d: string) => void
   onFacility: (f: string | null) => void
   onPick: (c: Choice) => void
 }) {
+  const fits = choice ? lengthsThatFit(slots, choice) : []
+  const chosenLength = fits.includes(duration) ? duration : (fits.at(-1) ?? 0)
   const now = new Date()
   const today = iso(now)
   const nowMinutes = now.getHours() * 60 + now.getMinutes()
@@ -122,11 +126,11 @@ export default function BookingCalendar({
       </div>
 
       <div className="rounded-xl border border-coal-200 overflow-hidden bg-white">
-        <div className="flex bg-coal-950 text-white">
+        <div className="flex items-center bg-coal-950 text-white">
           <div className="w-11 shrink-0" />
           {columns.map((c) => (
             <div key={c.key} className="flex-1 min-w-0 text-center py-2 px-0.5 text-[11px] sm:text-xs font-bold uppercase">
-              <span className="block truncate">{c.top}</span>
+              <span className="block leading-tight break-words">{c.top}</span>
               {c.sub && <span className="block">{c.sub}</span>}
             </div>
           ))}
@@ -144,7 +148,6 @@ export default function BookingCalendar({
               {Array.from({ length: ROWS }, (_, i) => {
                 const start = OPEN_HOUR * 60 + i * 30
                 const past = c.date < today || (c.date === today && start <= nowMinutes)
-                const chosen = choice?.facility === c.facility && choice.date === c.date && choice.start === clock(start)
                 return (
                   <button
                     key={i}
@@ -152,12 +155,20 @@ export default function BookingCalendar({
                     onClick={() => onPick({ facility: c.facility, date: c.date, start: clock(start) })}
                     aria-label={`Book ${c.facility}, ${niceDate(c.date)} at ${clock(start)}`}
                     className={`absolute inset-x-0 ${i % 2 ? 'border-b border-coal-200' : 'border-b border-coal-50'} ${
-                      chosen ? 'bg-club-100 ring-2 ring-inset ring-club-700' : past ? 'bg-coal-50' : 'hover:bg-club-50'
+                      past ? 'bg-coal-50' : 'hover:bg-club-50'
                     }`}
                     style={{ top: i * ROW, height: ROW }}
                   />
                 )
               })}
+              {choice && chosenLength > 0 && choice.facility === c.facility && choice.date === c.date && (
+                <div
+                  className="absolute inset-x-0.5 rounded border-2 border-club-700 bg-club-100/80 px-1 text-[10px] sm:text-xs font-bold text-club-800 leading-tight overflow-hidden pointer-events-none"
+                  style={{ top: ((minutes(choice.start) - OPEN_HOUR * 60) / 30) * ROW, height: (chosenLength / 30) * ROW }}
+                >
+                  {choice.start}–{clock(minutes(choice.start) + chosenLength)}
+                </div>
+              )}
               {slots
                 .filter((s) => s.facility === c.facility && s.date === c.date)
                 .map((s) => {
@@ -167,7 +178,7 @@ export default function BookingCalendar({
                     <div
                       key={s.id}
                       title={`${s.start}–${s.end} ${s.label}`}
-                      className={`absolute inset-x-0.5 rounded px-1 py-0.5 overflow-hidden text-[10px] sm:text-xs leading-tight ${STYLE[s.type]}`}
+                      className={`absolute inset-x-px sm:inset-x-0.5 rounded px-0.5 sm:px-1 py-0.5 overflow-hidden text-[10px] tracking-tight sm:text-xs sm:tracking-normal leading-tight ${STYLE[s.type]}`}
                       style={{ top: top + 1, height: height - 2 }}
                     >
                       <span className="font-bold break-words">{s.label}</span>

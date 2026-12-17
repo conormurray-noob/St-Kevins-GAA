@@ -2,8 +2,10 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import {
   ApiError,
   clock,
-  CLOSE_HOUR,
   euro,
+  LENGTHS,
+  lengthsThatFit,
+  LONGER,
   minutes,
   niceDate,
   notifyClub,
@@ -25,8 +27,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   )
 }
 
-const DURATIONS = [30, 60, 90, 120, 150, 180, 210, 240]
-const durationText = (m: number) => (m === 30 ? '30 minutes' : m === 60 ? '1 hour' : `${m / 60} hours`)
+const durationText = (m: number) => (m <= 120 ? `${m} min` : `${Math.floor(m / 60)}${m % 60 ? '½' : ''} hours`)
 
 interface Result {
   ok: boolean
@@ -41,6 +42,8 @@ export default function BookingForm({
   payments,
   groups,
   slots,
+  duration,
+  onDuration,
   onDone,
   onClose,
 }: {
@@ -49,13 +52,16 @@ export default function BookingForm({
   payments: boolean
   groups: string[]
   slots: Slot[]
+  duration: number
+  onDuration: (minutes: number) => void
   onDone: () => void
   onClose: () => void
 }) {
   const [who, setWho] = useState<'member' | 'hire' | null>(null)
-  const [duration, setDuration] = useState(60)
   const [group, setGroup] = useState('')
   const [weeks, setWeeks] = useState(1)
+  const [isMember, setIsMember] = useState(false)
+  const [code, setCode] = useState('')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
@@ -66,12 +72,9 @@ export default function BookingForm({
   const [clash, setClash] = useState<{ clashes: string[]; free: number } | null>(null)
   const [done, setDone] = useState<Result | null>(null)
 
-  // Only offer lengths that fit before the next booking or closing time
   const from = minutes(choice.start)
-  const next = slots
-    .filter((s) => s.facility === choice.facility && s.date === choice.date && minutes(s.end) > from)
-    .reduce((min, s) => Math.min(min, minutes(s.start)), CLOSE_HOUR * 60)
-  const lengths = DURATIONS.filter((d) => from + d <= next)
+  const lengths = lengthsThatFit(slots, choice)
+  const longer = LONGER.filter((d) => lengths.includes(d))
   const length = lengths.includes(duration) ? duration : (lengths.at(-1) ?? 0)
   const end = clock(from + length)
   const price = facility.hirePerHour ? (facility.hirePerHour * length) / 60 : null
@@ -94,7 +97,7 @@ export default function BookingForm({
         email,
         notes,
         website,
-        ...(who === 'member' ? { group, weeks, skipClashes } : {}),
+        ...(who === 'member' ? { group, weeks, skipClashes, isMember, code } : {}),
       })
       if (r.payUrl) {
         window.location.href = r.payUrl
@@ -160,19 +163,46 @@ export default function BookingForm({
         <p className="mt-4 text-coal-600">That slot is taken. Please pick another.</p>
       ) : (
         <>
+          <div className="mt-4" role="group" aria-label="How long?">
+            <p className="text-sm font-semibold text-coal-700">How long?</p>
+            <div className="mt-1 grid grid-cols-4 gap-2">
+              {LENGTHS.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  disabled={!lengths.includes(d)}
+                  aria-pressed={length === d}
+                  onClick={() => onDuration(d)}
+                  className={`rounded-lg border-2 px-1 py-2.5 text-sm font-bold transition-colors disabled:opacity-35 disabled:line-through ${
+                    length === d ? 'border-club-700 bg-club-700 text-white' : 'border-coal-200 enabled:hover:border-coal-400'
+                  }`}
+                >
+                  {durationText(d)}
+                </button>
+              ))}
+            </div>
+            {longer.length > 0 && (
+              <select
+                aria-label="Longer booking"
+                value={longer.includes(length) ? length : ''}
+                onChange={(e) => onDuration(Number(e.target.value))}
+                className={field}
+              >
+                <option value="" disabled>Need longer?</option>
+                {longer.map((d) => <option key={d} value={d}>{durationText(d)} (until {clock(from + d)})</option>)}
+              </select>
+            )}
+            {lengths.length < LENGTHS.length && (
+              <p className="mt-1 text-xs text-coal-500">Only free until {clock(from + (lengths.at(-1) ?? 0))}.</p>
+            )}
+          </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {(
               [
-                ['member', 'Club member', 'Free. The club approves it.'],
-                [
-                  'hire',
-                  'Outside group',
-                  facility.hirePerHour
-                    ? `${euro(facility.hirePerHour)} an hour${payments ? ', paid by card now' : '. The club will confirm.'}`
-                    : 'Price on request. The club will confirm.',
-                ],
+                ['member', 'Club activity'],
+                ['hire', 'Outside group'],
               ] as const
-            ).map(([key, title, text]) => (
+            ).map(([key, title]) => (
               <button
                 key={key}
                 type="button"
@@ -187,23 +217,32 @@ export default function BookingForm({
                 }`}
               >
                 <span className="block font-bold">{title}</span>
-                <span className="block text-sm text-coal-600">{text}</span>
               </button>
             ))}
           </div>
 
           {who && (
             <form onSubmit={submit} className="mt-5 space-y-4">
+              {who === 'hire' && (
+                <p className="text-sm text-coal-600">
+                  {facility.hirePerHour
+                    ? `${euro(facility.hirePerHour)} an hour${payments ? ', paid by card when you book.' : '. The club will confirm your booking.'}`
+                    : 'Price on request. The club will confirm your booking.'}
+                </p>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="How long?">
-                  <select value={length} onChange={(e) => setDuration(Number(e.target.value))} className={field}>
-                    {lengths.map((d) => (
-                      <option key={d} value={d}>{durationText(d)} (until {clock(from + d)})</option>
-                    ))}
-                  </select>
-                </Field>
                 {who === 'member' && (
                   <>
+                    <Field label="Club code">
+                      <input
+                        required
+                        value={code}
+                        onChange={(e) => setCode(e.target.value)}
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        className={field}
+                      />
+                    </Field>
                     <Field label="Team or group">
                       <select required value={group} onChange={(e) => setGroup(e.target.value)} className={field}>
                         <option value="">Choose…</option>
@@ -240,6 +279,18 @@ export default function BookingForm({
                   </Field>
                 </div>
               </div>
+              {who === 'member' && (
+                <label className="flex items-start gap-3 rounded-lg bg-coal-50 p-3 text-sm font-semibold cursor-pointer">
+                  <input
+                    required
+                    type="checkbox"
+                    checked={isMember}
+                    onChange={(e) => setIsMember(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-club-700"
+                  />
+                  I’m a member of St. Kevin’s and this booking is for a club team or activity.
+                </label>
+              )}
               <input
                 tabIndex={-1}
                 aria-hidden="true"

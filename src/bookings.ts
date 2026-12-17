@@ -94,6 +94,20 @@ export const niceDate = (date: string, opts: Intl.DateTimeFormatOptions = { week
 
 export const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
 export const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+
+// Booking lengths in minutes. The first four are buttons, the rest sit under "Longer".
+export const LENGTHS = [30, 60, 90, 120]
+export const LONGER = [150, 180, 210, 240]
+
+// The lengths that fit before the next booking or closing time
+export function lengthsThatFit(slots: Slot[], at: { facility: string; date: string; start: string }): number[] {
+  const from = minutes(at.start)
+  const next = slots
+    .filter((s) => s.facility === at.facility && s.date === at.date && minutes(s.end) > from)
+    .reduce((min, s) => Math.min(min, minutes(s.start)), CLOSE_HOUR * 60)
+  return [...LENGTHS, ...LONGER].filter((d) => from + d <= next)
+}
+
 export const euro = (n: number) => `€${Number.isInteger(n) ? n : n.toFixed(2)}`
 
 // Emails the club through Netlify Forms, so nobody has to keep checking the admin page

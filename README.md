@@ -100,15 +100,20 @@ Playwright-based checks used during development (`node <script> <output-dir>`):
 
 `#/bookings` is a public calendar. Club members request slots for free and the
 club approves them at `#/bookings-admin`. Outside groups pay by card and are
-booked straight away. Home matches block the Main Pitch automatically.
+booked straight away. Home matches block the Front Pitch automatically.
 
 Settings, in Netlify under Environment variables (redeploy after changing them):
 
 | Setting | What it does |
 |---|---|
 | `BOOKINGS_ADMIN_PASSCODE` | Passcode for the approval page, 12 characters or more. Online booking stays off until it's set. |
+| `BOOKINGS_MEMBER_CODE` | The code members type to book for free. `STK` if not set. |
 | `STRIPE_SECRET_KEY` | Turns on card payments. Until it's set, outside hire arrives as a request. Refunds are made in Stripe. |
 
 Prices and which spaces can be booked are in the admin under Facilities.
+
+To test real Stripe without real money, set the passcode and an `sk_test_` key for Deploy
+Previews only, then open a pull request. Previews ignore live keys. They only pick up changed
+settings when they rebuild, and a rebuild is skipped if no files changed.
 
 To try it locally, run `npm run dev:bookings` and `npm run dev`. `npm test` runs the booking tests.
