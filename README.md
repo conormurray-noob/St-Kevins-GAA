@@ -77,8 +77,14 @@ so editor logins use **DecapBridge** (free) instead.
 5. The nightly fixtures/lotto sync (`.github/workflows/sync.yml`) starts
    running automatically once the repo is on GitHub.
 
-After that, every Publish in the admin commits to GitHub and Netlify redeploys
-the site automatically (live in ~1 minute). Total running cost: €0 — the only
+After that, every Publish in the admin commits to GitHub. A GitHub Action
+(`.github/workflows/live-content.yml`) bundles the content into
+`content/live.json`, which the site loads straight from GitHub, so changes show
+within about 5 minutes **without a Netlify rebuild** (rebuilds cost credits:
+15 of the free plan's 300 a month). Uploaded photos load from GitHub too.
+Code changes still rebuild, and so do `content/facilities.json` and
+`content/teams.json`, because the bookings function reads them at build time.
+Total running cost: €0 — the only
 optional cost is a custom domain (e.g. stkevinsgaa.ie, ~€25/year).
 
 ## Verification scripts

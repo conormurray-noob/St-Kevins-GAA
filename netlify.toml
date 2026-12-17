@@ -1,10 +1,11 @@
 [build]
   command = "npm run build"
   publish = "dist"
-  # Skip the rebuild (and its 15 Netlify credits) when a commit only changes the
-  # nightly-synced data: the site loads those two files live from GitHub.
-  # Exit code 0 = skip the build.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)content/fixtures.json' ':(exclude)content/lotto.json'"
+  # Skip the rebuild (and its 15 Netlify credits) when a commit only changes
+  # content: the site loads it live from GitHub (content/live.json, uploads,
+  # fixtures and lotto). Code changes still rebuild, and so do facilities and
+  # teams, which the bookings function reads at build time. Exit code 0 = skip.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)content' ':(exclude)public/uploads' && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- content/facilities.json content/teams.json"
 
 # Long-cache the self-hosted placeholder images and uploads
 [[headers]]

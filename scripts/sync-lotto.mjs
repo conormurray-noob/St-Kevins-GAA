@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 // ClubZap's own address — keeps working after stkevinsgfc.ie moves to the new site
 const DRAWS_URL = 'https://stkevinsgfckildare.clubzap.com/draws'
 const MAX_DRAWS = 8
+const SHOP_URL = 'https://stkevinsgfckildare.clubzap.com/categories/lotto/products'
 
 const res = await fetch(DRAWS_URL, { headers: { 'user-agent': 'StKevinsGAA-website-sync' } })
 if (!res.ok) throw new Error(`stkevinsgfc.ie responded ${res.status}`)
@@ -86,16 +87,38 @@ if (!currentJackpot || draws.length === 0) {
 
 const out = new URL('../content/lotto.json', import.meta.url)
 const existing = JSON.parse(readFileSync(out, 'utf8'))
+
+// Ticket options and prices from the ClubZap shop. If that page can't be read,
+// keep last night's list rather than losing the Buy buttons.
+let tickets = existing.tickets ?? []
+try {
+  const shop = await fetch(SHOP_URL, { headers: { 'user-agent': 'StKevinsGAA-website-sync' } })
+  if (!shop.ok) throw new Error(`shop responded ${shop.status}`)
+  const found = []
+  for (const block of (await shop.text()).split('membership_product').slice(1)) {
+    const name = clean(block.match(/<h2>([^<]+)<\/h2>/)?.[1] ?? '')
+    const detail = clean(block.match(/<\/h2>\s*<p>([^<]+)<\/p>/)?.[1] ?? '')
+    const price = clean(block.match(/class="price">(?:<br\/?>)?\s*([^<]+)/)?.[1] ?? '')
+    const path = block.match(/href="https?:\/\/[^/"]+(\/products\/\d+\/purchases\/new)"/)?.[1]
+    // ClubZap's own address, so the links survive stkevinsgfc.ie moving to the new site
+    if (name && price && path) found.push({ name, detail, price, url: `https://stkevinsgfckildare.clubzap.com${path}` })
+  }
+  if (found.length === 0) throw new Error('no tickets found — page layout may have changed')
+  tickets = found
+} catch (e) {
+  console.warn(`tickets not updated: ${e.message}`)
+}
 const data = {
   currentJackpot,
   nextDraw,
   entriesClose: existing.entriesClose,
   playUrl,
+  tickets,
   draws: draws.slice(0, MAX_DRAWS),
 }
 writeFileSync(out, JSON.stringify(data, null, 2) + '\n')
 
-console.log(`synced from ${DRAWS_URL}: jackpot ${currentJackpot}, next draw ${nextDraw}`)
+console.log(`synced from ${DRAWS_URL}: jackpot ${currentJackpot}, next draw ${nextDraw}, ${tickets.length} ticket options`)
 for (const d of data.draws)
   console.log(
     `  ${d.date} — [${d.numbers.join(', ')}] ${d.jackpot} ${d.jackpotWon ? 'WON' : 'no winner'}, ${d.winners.length} lucky dips`,

@@ -173,7 +173,6 @@ export interface ClubDetails {
   instagram: string
   membershipUrl?: string
   whatsappUrl?: string
-  lottoEmbedUrl?: string
 }
 
 export interface LottoInfo {
@@ -181,5 +180,14 @@ export interface LottoInfo {
   nextDraw: string
   entriesClose: string
   playUrl: string
+  /** Ticket options from the ClubZap shop, kept up to date by the nightly sync */
+  tickets?: LottoTicket[]
   draws: LottoDraw[]
+}
+
+export interface LottoTicket {
+  name: string
+  detail: string
+  price: string
+  url: string
 }

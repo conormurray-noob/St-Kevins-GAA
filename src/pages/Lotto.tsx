@@ -1,10 +1,11 @@
 import { useLotto } from '../live'
-import { club } from '../content'
 import { LottoBall, PageHeader } from '../components/ui'
 
 export default function Lotto() {
   const lotto = useLotto()
-  const latest = lotto.draws[0]
+  const latest = lotto.draws.at(0)
+  const tickets = lotto.tickets ?? []
+  const hasTickets = tickets.length > 0
 
   return (
     <div>
@@ -25,59 +26,57 @@ export default function Lotto() {
           </div>
           <div className="md:text-right">
             <a
-              href={club.lottoEmbedUrl ? '#play' : lotto.playUrl}
-              target={club.lottoEmbedUrl ? undefined : '_blank'}
+              // ClubZap blocks its buying page inside other sites, so tickets open there
+              href={hasTickets ? '#tickets' : lotto.playUrl}
+              target={hasTickets ? undefined : '_blank'}
               rel="noreferrer"
               onClick={(e) => {
-                if (!club.lottoEmbedUrl) return
+                if (!hasTickets) return
                 e.preventDefault()
-                document.getElementById('play')?.scrollIntoView({ behavior: 'smooth' })
+                document.getElementById('tickets')?.scrollIntoView({ behavior: 'smooth' })
               }}
               className="inline-block bg-coal-950 hover:bg-coal-800 font-bold uppercase tracking-wide px-8 py-4 rounded-xl transition-colors"
             >
               Play Online — 3 lines for €5
             </a>
             <p className="mt-3 text-sm text-club-200">
-              Tickets also available in local shops and at the clubhouse.
+              You must be 18 or over to play. Tickets also available in local shops and at the clubhouse.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Buy tickets without leaving the site: ClubZap's shop, embedded
-          (ClubZap serves embeddable pages when ?iframe=1 is added) */}
-      {club.lottoEmbedUrl && (
-        <div id="play" className="mx-auto max-w-7xl px-4 pt-14 scroll-mt-24">
-          <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-            <h2 className="font-display text-2xl uppercase border-l-4 border-club-700 pl-4">Play Online</h2>
-            <a
-              href={lotto.playUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-club-700 font-bold text-sm uppercase hover:underline"
-            >
-              Trouble paying here? Open in a new tab →
-            </a>
-          </div>
-          <div className="bg-white rounded-2xl border border-coal-100 shadow-sm overflow-hidden">
-            <iframe
-              src={club.lottoEmbedUrl}
-              title="Buy St. Kevin's lotto tickets"
-              className="block w-full"
-              style={{ height: 900, border: 'none' }}
-              allow="payment"
-              loading="lazy"
-            />
-          </div>
-          <p className="mt-2 text-xs text-coal-400">
-            Tickets are sold and paid for securely through ClubZap, the club's licensed lotto
-            provider. You must be 18 or over to play.
+      {hasTickets && (
+        <div id="tickets" className="mx-auto max-w-7xl px-4 pt-14 scroll-mt-24">
+          <h2 className="font-display text-2xl uppercase border-l-4 border-club-700 pl-4">Buy Tickets Online</h2>
+          <p className="mt-2 text-sm text-coal-500">
+            Pick a ticket and you'll fill in your numbers and pay on ClubZap, the club's secure lotto provider.
           </p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {tickets.map((t) => (
+              <div key={t.url} className="bg-white rounded-xl border border-coal-100 shadow-sm p-5 flex flex-col">
+                <h3 className="font-bold leading-snug">{t.name}</h3>
+                {t.detail && <p className="text-sm text-coal-500 mt-1 mb-4">{t.detail}</p>}
+                <div className="mt-auto flex items-center justify-between gap-3 pt-4 border-t border-coal-100">
+                  <span className="font-display text-2xl">{t.price}</span>
+                  <a
+                    href={t.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="bg-club-700 hover:bg-club-600 text-white font-bold uppercase text-sm tracking-wide px-5 py-2.5 rounded-lg transition-colors"
+                  >
+                    Buy →
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       <div className="mx-auto max-w-7xl px-4 py-14">
         {/* Latest draw */}
+        {latest && (
         <div className="bg-white rounded-2xl border border-coal-100 shadow-sm p-8 mb-10">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <h2 className="font-display text-2xl uppercase">Latest Draw</h2>
@@ -105,6 +104,7 @@ export default function Lotto() {
             </ul>
           </div>
         </div>
+        )}
 
         {/* Previous draws */}
         <h2 className="font-display text-xl uppercase mb-5">Previous Draws</h2>
