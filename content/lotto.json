@@ -3,6 +3,50 @@
   "nextDraw": "December 22, 2026",
   "entriesClose": "Entries close 6pm on draw night",
   "playUrl": "https://stkevinsgfckildare.clubzap.com/categories/lotto/products",
+  "tickets": [
+    {
+      "name": "Yearly Lotto Subscription",
+      "detail": "1 Entry in 52 Draws",
+      "price": "€100.00",
+      "url": "https://stkevinsgfckildare.clubzap.com/products/3448/purchases/new"
+    },
+    {
+      "name": "3 Entries for €5",
+      "detail": "3 Entries in 1 Draw",
+      "price": "€5.00",
+      "url": "https://stkevinsgfckildare.clubzap.com/products/3447/purchases/new"
+    },
+    {
+      "name": "3 Entries for €5 (Weekly Recurring)",
+      "detail": "3 Entries per draw (recurring Weekly)",
+      "price": "€5.00",
+      "url": "https://stkevinsgfckildare.clubzap.com/products/11450/purchases/new"
+    },
+    {
+      "name": "1 Entry for 5 Weeks (recurring)",
+      "detail": "Recurring Payment every 5 weeks",
+      "price": "€10.00",
+      "url": "https://stkevinsgfckildare.clubzap.com/products/11451/purchases/new"
+    },
+    {
+      "name": "1 Entry for 12 Weeks (recurring)",
+      "detail": "Recurring Payment every 12 weeks",
+      "price": "€24.00",
+      "url": "https://stkevinsgfckildare.clubzap.com/products/11452/purchases/new"
+    },
+    {
+      "name": "3 Entry for 10 Weeks (recurring)",
+      "detail": "Recurring Payment every 10 weeks",
+      "price": "€48.00",
+      "url": "https://stkevinsgfckildare.clubzap.com/products/11453/purchases/new"
+    },
+    {
+      "name": "1 Entry for 25 Weeks (recurring)",
+      "detail": "Recurring Payment every 25 weeks",
+      "price": "€48.00",
+      "url": "https://stkevinsgfckildare.clubzap.com/products/11454/purchases/new"
+    }
+  ],
   "draws": [
     {
       "date": "Tuesday 15 December 2026",

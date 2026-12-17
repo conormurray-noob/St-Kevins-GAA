@@ -46,7 +46,8 @@ export function useLotto(): LottoInfo {
     fetchJson('lotto.json')
       .then((json) => {
         const j = json as LottoInfo
-        if (live && j.currentJackpot && Array.isArray(j.draws)) setData(j)
+        // keep the bundled ticket list if the fetched copy hasn't got one
+        if (live && j.currentJackpot && Array.isArray(j.draws)) setData({ ...j, tickets: j.tickets?.length ? j.tickets : bundledLotto.tickets })
       })
       .catch(() => {})
     return () => {
